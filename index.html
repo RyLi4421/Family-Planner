@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Family Rhythm — Planner</title>
+<meta name="theme-color" content="#0b1220"/>
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#071029; --card:#0b1220; --accent:#f97316; --muted:#94a3b8; --text:#e6eef8;
+  --glass:rgba(255,255,255,0.03);
+}
+html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;color:var(--text);background:linear-gradient(180deg,#071029 0%, #071b2e 100%);}
+.app{max-width:900px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+h1{font-size:18px;margin:0}
+.sub{color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.tab{padding:8px 12px;border-radius:10px;background:var(--glass);color:var(--muted);font-weight:700;font-size:13px;cursor:pointer}
+.tab.active{background:linear-gradient(90deg,#062a4a,#0b4572);color:var(--text);box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 8px 24px rgba(2,6,23,0.45)}
+.section-title{display:flex;align-items:center;justify-content:space-between}
+.small{font-size:12px;color:var(--muted)}
+.verse{font-size:13px;color:#c7d2fe;margin-top:8px}
+.checklist{margin-top:10px}
+.item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,0.03)}
+.item label{flex:1}
+input[type=checkbox]{width:20px;height:20px}
+.btn{background:var(--accent);color:#041028;padding:8px 12px;border-radius:10px;border:none;font-weight:700;cursor:pointer}
+.input{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--text)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.week-day{background:rgba(255,255,255,0.02);padding:8px;border-radius:8px;min-height:90px;display:flex;flex-direction:column}
+.week-day .label{font-weight:700;margin-bottom:6px;font-size:13px}
+.contenteditable{flex:1;outline:none;padding:4px;border-radius:6px;border:1px dashed rgba(255,255,255,0.03);min-height:40px;color:var(--text);background:transparent}
+.month{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day-box{background:rgba(255,255,255,0.02);padding:8px;border-radius:8px;min-height:80px;position:relative;cursor:pointer}
+.day-num{position:absolute;top:6px;right:8px;font-size:12px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);margin-top:18px}
+.footer{margin-top:12px;color:var(--muted);font-size:12px;text-align:center}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.reset{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);padding:8px;border-radius:8px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <div>
+      <h1>Family Rhythm — Planner</h1>
+      <div class="sub">Bold • Spiritual • Practical — for you + your 1 &amp; 3 y/o</div>
+    </div>
+    <div>
+      <button class="btn" id="exportBtn">Export</button>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <div class="tab active" data-tab="daily">Daily</div>
+    <div class="tab" data-tab="weekly">Weekly</div>
+    <div class="tab" data-tab="monthly">Monthly</div>
+    <div class="tab" data-tab="ideas">Ideas</div>
+    <div class="tab" data-tab="settings">Settings</div>
+  </div>
+
+  <!-- DAILY -->
+  <section id="daily" class="card view">
+    <div class="section-title">
+      <h2 style="margin:0">Daily Devotion & Checklist</h2>
+      <div class="small">Wake: 5:00 • Prayer • 6:00 Stretch/Jog • 8:00 Wake kids</div>
+    </div>
+
+    <div class="card" style="margin-top:10px">
+      <div id="scriptureArea" class="verse"></div>
+      <div class="small" style="margin-top:8px">Reflection: Start with the Word. Stand firm and lead with courage.</div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+        <input id="newTaskInput" class="input" placeholder="Add a daily task (press +)" />
+        <button class="btn" id="addTaskBtn">+</button>
+      </div>
+      <div class="checklist" id="dailyList"></div>
+      <div style="margin-top:8px" class="controls">
+        <button class="reset" id="clearDaily">Clear Daily Checks</button>
+        <button class="reset" id="resetDailyAll">Reset Daily List</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0">Encouragement</h3>
+      <div class="verse" id="encourage">Stand firm. Walk in the Spirit. Lead with love and boldness.</div>
+    </div>
+  </section>
+
+  <!-- WEEKLY -->
+  <section id="weekly" class="card view" style="display:none">
+    <div class="section-title">
+      <h2 style="margin:0">Weekly Planner (editable)</h2>
+      <div class="small">Tap a box and type. Changes save locally.</div>
+    </div>
+    <div style="margin-top:8px">
+      <div class="week-grid" id="weekGrid"></div>
+      <div style="margin-top:8px" class="controls">
+        <button class="btn" id="addWeekRow">Add Quick Task</button>
+        <button class="reset" id="clearWeek">Reset Week</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MONTHLY -->
+  <section id="monthly" class="card view" style="display:none">
+    <div class="section-title">
+      <h2 style="margin:0">Monthly View</h2>
+      <div class="small" id="monthLabel"></div>
+    </div>
+    <div style="margin-top:8px" id="monthGrid" class="month"></div>
+    <div style="margin-top:8px" class="controls">
+      <button class="btn" id="prevMonth">&lt; Prev</button>
+      <button class="btn" id="nextMonth">Next &gt;</button>
+      <button class="reset" id="clearMonth">Clear Month Notes</button>
+    </div>
+  </section>
+
+  <!-- IDEAS -->
+  <section id="ideas" class="card view" style="display:none">
+    <h2>Ideas Bank</h2>
+    <div class="grid">
+      <div class="card">
+        <h3 style="margin:0">Spiritual & Emotional</h3>
+        <ul class="small">
+          <li>Morning blessing + touch ("God loves you")</li>
+          <li>Short prophetic declarations over your children</li>
+          <li>Gratitude circle at meals</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin:0">Music & Language</h3>
+        <ul class="small">
+          <li>Keyboard riff practice (5 min)</li>
+          <li>Call/response drum rhythms</li>
+          <li>Create soundtracks for stories</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin:0">Art & Nature</h3>
+        <ul class="small">
+          <li>Leaf rubbing collage</li>
+          <li>Paint with water outside</li>
+          <li>Nature scavenger walk + vocab</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin:0">Chore + Play Hacks</h3>
+        <ul class="small">
+          <li>Laundry wrap: cozy burrito fold</li>
+          <li>Dish water play with cups and sponges</li>
+          <li>Music timer: tidy to the beat</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settings" class="card view" style="display:none">
+    <h2>Settings</h2>
+    <div class="grid">
+      <div class="card">
+        <h3 style="margin:0">Personal Anchors (editable)</h3>
+        <textarea id="personalEdit" class="input" style="min-height:120px"></textarea>
+        <div style="margin-top:8px"><button class="btn" id="applyPersonal">Apply</button></div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0">Kid Focus (editable)</h3>
+        <textarea id="kidsEdit" class="input" style="min-height:120px"></textarea>
+        <div style="margin-top:8px"><button class="btn" id="applyKids">Apply</button></div>
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <button class="reset" id="resetAll">Reset All Data</button>
+      <div class="small" style="margin-top:8px">Tip: Data saves locally. To move to a new device use Export to copy your JSON.</div>
+    </div>
+  </section>
+
+  <div class="footer">Tip: Add to iPhone Home Screen: Share → Add to Home Screen</div>
+</div>
+
+<script>
+const STORAGE_KEY = 'familyPlanner_v2';
+const defaults = {
+  scriptures: [
+    "Eccl 5:1-2 — Guard your steps; draw near to listen.",
+    "Is 50:4 — He wakens me morning by morning; opens my ear.",
+    "Ps 118:24 — This is the day the LORD has made; rejoice and be glad.",
+    "Mt 11:28-30 — Come to Me, all who are weary; I will give you rest.",
+    "Ex 13:21 — The LORD goes before you in a pillar to lead the way.",
+    "Lam 3:22-23 — His mercies are new every morning.",
+    "Josh 1:9 — Be strong and courageous; the LORD is with you."
+  ],
+  encourage: "Stand firm. Walk in the Spirit. Lead with love and boldness.",
+  daily: [
+    "5:00 — Prayer & Scripture",
+    "6:00 — Stretch / Jog",
+    "6:30 — Quick tidy",
+    "7:00 — Hygiene & Armor Up",
+    "7:30 — Breakfast Prep & Blessing",
+    "8:00 — Wake kids with prayer"
+  ],
+  dailyChecks: [],
+  week: {Mon:'Nature Day',Tue:'Music Day',Wed:'Creative Project',Thu:'Reading/Language',Fri:'House Rhythm',Sat:'Family Outing',Sun:'Rest & Worship'},
+  monthNotes: {}
+};
+let state = loadState();
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function loadState(){ try{ const raw = localStorage.getItem(STORAGE_KEY); if(!raw) return JSON.parse(JSON.stringify(defaults)); return Object.assign(JSON.parse(JSON.stringify(defaults)), JSON.parse(raw)); }catch(e){ return JSON.parse(JSON.stringify(defaults)); } }
+document.querySelectorAll('.tab').forEach(t=>{ t.addEventListener('click', e=>{ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); e.currentTarget.classList.add('active'); const tab = e.currentTarget.dataset.tab; document.querySelectorAll('.view').forEach(v=>v.style.display='none'); document.getElementById(tab).style.display = ''; if(tab==='monthly') renderMonth(currentYear, currentMonth); }); });
+function renderScripture(){ const idx = (new Date()).getDate() % state.scriptures.length; document.getElementById('scriptureArea').textContent = state.scriptures[idx]; document.getElementById('encourage').textContent = state.encourage; }
+renderScripture();
+function renderDaily(){ const container = document.getElementById('dailyList'); container.innerHTML = ''; if(state.dailyChecks.length === 0){ state.dailyChecks = state.daily.map(t=>({text:t,checked:false})); saveState(); } else { state.daily.forEach((t,i)=>{ if(!state.dailyChecks[i]) state.dailyChecks[i] = {text:t,checked:false}; else state.dailyChecks[i].text = state.dailyChecks[i].text || t; }); state.dailyChecks = state.dailyChecks.slice(0, state.daily.length); } state.dailyChecks.forEach((item, i)=>{ const div = document.createElement('div'); div.className='item'; const cb = document.createElement('input'); cb.type='checkbox'; cb.checked = !!item.checked; cb.addEventListener('change', ()=>{ item.checked = cb.checked; saveState(); }); const label = document.createElement('label'); label.textContent = item.text; const editBtn = document.createElement('button'); editBtn.textContent='Edit'; editBtn.className='reset'; editBtn.style.marginLeft='8px'; editBtn.addEventListener('click', ()=>{ const val = prompt('Edit task', item.text); if(val!==null){ item.text = val.trim(); saveState(); renderDaily(); } }); const delBtn = document.createElement('button'); delBtn.textContent='Del'; delBtn.className='reset'; delBtn.addEventListener('click', ()=>{ if(confirm('Delete this task?')){ state.dailyChecks.splice(i,1); saveState(); renderDaily(); } }); div.appendChild(cb); div.appendChild(label); div.appendChild(editBtn); div.appendChild(delBtn); container.appendChild(div); }); }
+renderDaily();
+document.getElementById('addTaskBtn').addEventListener('click', ()=>{ const val = document.getElementById('newTaskInput').value.trim(); if(!val) return alert('Type a task'); state.dailyChecks.push({text:val,checked:false}); document.getElementById('newTaskInput').value=''; saveState(); renderDaily(); });
+document.getElementById('clearDaily').addEventListener('click', ()=>{ state.dailyChecks.forEach(x=>x.checked=false); saveState(); renderDaily(); });
+document.getElementById('resetDailyAll').addEventListener('click', ()=>{ if(confirm('Reset daily list to defaults?')){ state.dailyChecks = []; state.daily = JSON.parse(JSON.stringify(defaults.daily)); saveState(); renderDaily(); } });
+document.getElementById('applyPersonal').addEventListener('click', ()=>{ const lines = document.getElementById('personalEdit').value.split('\n').map(s=>s.trim()).filter(Boolean); if(lines.length){ state.daily = lines; state.dailyChecks = []; saveState(); renderDaily(); alert('Personal anchors updated'); } });
+document.getElementById('applyKids').addEventListener('click', ()=>{ const lines = document.getElementById('kidsEdit').value.split('\n').map(s=>s.trim()).filter(Boolean); if(lines.length){ state.kids = lines; saveState(); alert('Kids focus updated'); } });
+document.getElementById('personalEdit').value = state.daily.join('\n'); document.getElementById('kidsEdit').value = (state.kids || ['Music','Art','Nature']).join('\n');
+function renderWeek(){ const grid = document.getElementById('weekGrid'); grid.innerHTML = ''; const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']; days.forEach(d=>{ const box = document.createElement('div'); box.className='week-day'; const label = document.createElement('div'); label.className='label'; label.textContent = d; const editable = document.createElement('div'); editable.className='contenteditable'; editable.contentEditable = true; editable.innerText = state.week[d] || ''; editable.addEventListener('input', ()=>{ state.week[d] = editable.innerText; saveState(); }); box.appendChild(label); box.appendChild(editable); grid.appendChild(box); }); }
+renderWeek();
+document.getElementById('addWeekRow').addEventListener('click', ()=>{ const task = prompt('Quick weekly note:'); if(task){ const day = prompt('Add to which day? Mon/Tue/Wed/Thu/Fri/Sat/Sun','Mon') || 'Mon'; state.week[day] = (state.week[day] ? state.week[day] + '\n' + task : task); saveState(); renderWeek(); } });
+document.getElementById('clearWeek').addEventListener('click', ()=>{ if(confirm('Reset weekly themes to defaults?')){ state.week = JSON.parse(JSON.stringify(defaults.week)); saveState(); renderWeek(); } });
+let today = new Date(); let currentYear = today.getFullYear(); let currentMonth = today.getMonth();
+function renderMonth(y,m){ const monthGrid = document.getElementById('monthGrid'); monthGrid.innerHTML = ''; const first = new Date(y,m,1); const last = new Date(y,m+1,0); const startDay = (first.getDay()+6)%7; document.getElementById('monthLabel').textContent = first.toLocaleString(undefined,{month:'long', year:'numeric'}); for(let i=0;i<startDay;i++){ const empty = document.createElement('div'); empty.className='day-box'; monthGrid.appendChild(empty); } for(let d=1; d<=last.getDate(); d++){ const dateKey = y + '-' + String(m+1).padStart(2,'0') + '-' + String(d).padStart(2,'0'); const box = document.createElement('div'); box.className='day-box'; const num = document.createElement('div'); num.className='day-num'; num.textContent = d; const note = document.createElement('div'); note.className='note'; note.textContent = state.monthNotes[dateKey] || ''; box.appendChild(num); box.appendChild(note); box.addEventListener('click', ()=>{ const val = prompt('Note for ' + dateKey, state.monthNotes[dateKey] || ''); if(val===null) return; if(val.trim()===''){ delete state.monthNotes[dateKey]; } else { state.monthNotes[dateKey] = val.trim(); } saveState(); renderMonth(currentYear, currentMonth); }); monthGrid.appendChild(box); } }
+renderMonth(currentYear, currentMonth);
+document.getElementById('prevMonth').addEventListener('click', ()=>{ currentMonth--; if(currentMonth<0){ currentMonth=11; currentYear--; } renderMonth(currentYear, currentMonth); });
+document.getElementById('nextMonth').addEventListener('click', ()=>{ currentMonth++; if(currentMonth>11){ currentMonth=0; currentYear++; } renderMonth(currentYear, currentMonth); });
+document.getElementById('clearMonth').addEventListener('click', ()=>{ if(confirm('Clear all month notes?')){ state.monthNotes = {}; saveState(); renderMonth(currentYear, currentMonth); } });
+document.getElementById('resetAll').addEventListener('click', ()=>{ if(confirm('Reset all planner data to defaults? This will clear local saved data.')){ localStorage.removeItem(STORAGE_KEY); state = JSON.parse(JSON.stringify(defaults)); saveState(); renderDaily(); renderWeek(); renderMonth(currentYear, currentMonth); document.getElementById('personalEdit').value = state.daily.join('\n'); document.getElementById('kidsEdit').value = (state.kids || []).join('\n'); alert('Reset completed'); } });
+document.getElementById('exportBtn').addEventListener('click', ()=>{ const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state)); const dl = document.createElement('a'); dl.setAttribute('href', dataStr); dl.setAttribute('download', 'family_planner_backup.json'); document.body.appendChild(dl); dl.click(); dl.remove(); });
+saveState();
+</script>
+</body>
+</html>
